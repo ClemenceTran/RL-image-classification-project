@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+intel_scene_classifier.egg-info/PKG-INFO
+intel_scene_classifier.egg-info/SOURCES.txt
+intel_scene_classifier.egg-info/dependency_links.txt
+intel_scene_classifier.egg-info/requires.txt
+intel_scene_classifier.egg-info/top_level.txt
+scene_classifier/data.py
+scene_classifier/download_data.py
+scene_classifier/model.py
+scene_classifier/train.py
