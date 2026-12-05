@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: intel-scene-classifier
+Version: 0.1.0
+Summary: Data pipeline and baseline classifier for Intel natural scenes
+Requires-Python: >=3.10
+Requires-Dist: torch>=2.2
+Requires-Dist: torchvision>=0.17
+Requires-Dist: Pillow>=10.0
+Requires-Dist: kaggle>=1.7
