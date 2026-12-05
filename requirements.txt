@@ -3,3 +3,5 @@ torchvision>=0.17
 Pillow>=10.0
 kaggle>=1.7
 six
+
+gymnasium>=1.0
