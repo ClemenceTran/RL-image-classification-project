@@ -6,6 +6,17 @@ Interface expected from Part 1:
 
 Actions:
     0 up, 1 down, 2 left, 3 right, 4 shrink, 5 select (stop)
+
+Reward modes (reward_mode):
+    "improvement" (default): move reward = change in true-class confidence;
+        select reward = confidence of the selected (best) window minus the
+        current confidence, so the total return is
+        (best confidence found) - (full-image confidence) - step penalties.
+        Staying on the full image earns about 0.
+    "flip": like "improvement" for moves; on select, +bonus if the final
+        prediction is correct but the full-image one was wrong, -bonus if it
+        was right and is now wrong, 0 otherwise.
+    "bonus": on select, +bonus if the final prediction is correct, else -bonus.
 """
 from __future__ import annotations
 
@@ -33,11 +44,15 @@ class RegionSelectionEnv(gym.Env):
         patience: int = 5,
         step_penalty: float = 0.01,
         select_bonus: float = 1.0,
+        reward_mode: str = "improvement",
         cache_images: bool = True,
         seed: int | None = None,
     ):
         super().__init__()
+        if not samples:
+            raise ValueError("No images found: check your data path (samples is empty).")
         assert termination in ("max_steps", "no_improve", "since_best")
+        assert reward_mode in ("improvement", "flip", "bonus")
         self.samples = samples
         self.classify = classify_fn
         self.out_size = out_size
@@ -49,6 +64,7 @@ class RegionSelectionEnv(gym.Env):
         self.patience = patience
         self.step_penalty = step_penalty
         self.select_bonus = select_bonus
+        self.reward_mode = reward_mode
         self.cache_images = cache_images
         self._cache: dict[str, np.ndarray] = {}
 
@@ -110,6 +126,7 @@ class RegionSelectionEnv(gym.Env):
         self.t = 0
         crop = self._crop()
         self.prev_conf, pred = self._evaluate(crop)
+        self.init_conf, self.init_pred = self.prev_conf, pred
         self.best_conf, self.best_win, self.best_t = self.prev_conf, self.win, 0
         self.no_improve = 0
         return crop, {"conf": self.prev_conf, "pred": pred, "window": self.win}
@@ -124,7 +141,17 @@ class RegionSelectionEnv(gym.Env):
             self.win = self.best_win
             crop = self._crop()
             conf, pred = self._evaluate(crop)
-            reward += self.select_bonus if pred == self.label else -self.select_bonus
+            if self.reward_mode == "improvement":
+                reward += conf - self.prev_conf
+            elif self.reward_mode == "flip":
+                was_ok = self.init_pred == self.label
+                now_ok = pred == self.label
+                if now_ok and not was_ok:
+                    reward += self.select_bonus
+                elif was_ok and not now_ok:
+                    reward -= self.select_bonus
+            else:  # "bonus"
+                reward += self.select_bonus if pred == self.label else -self.select_bonus
         else:
             self._apply(action)
             crop = self._crop()
