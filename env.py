@@ -7,7 +7,7 @@ Interface expected from Part 1:
 Actions:
     0 up, 1 down, 2 left, 3 right, 4 shrink, 5 select (stop)
 
-Reward modes (reward_mode):
+Reward modes (reward_mode), used for TRAINING:
     "improvement" (default): move reward = change in true-class confidence;
         select reward = confidence of the selected (best) window minus the
         current confidence, so the total return is
@@ -17,6 +17,14 @@ Reward modes (reward_mode):
         prediction is correct but the full-image one was wrong, -bonus if it
         was right and is now wrong, 0 otherwise.
     "bonus": on select, +bonus if the final prediction is correct, else -bonus.
+
+Evaluation mode (eval_mode=True), used for VALIDATION / TEST:
+    The ground-truth label must not guide the agent. In this mode, the
+    "best window" tracked by the environment and the termination rules
+    ("no_improve", "since_best") use the classifier's own confidence (its
+    highest probability) instead of the true-class probability. The label is
+    only used afterwards, in info["correct"], to measure accuracy.
+    Set it at construction (eval_mode=True) or later with env.eval_mode = True.
 """
 from __future__ import annotations
 
@@ -45,6 +53,7 @@ class RegionSelectionEnv(gym.Env):
         step_penalty: float = 0.01,
         select_bonus: float = 1.0,
         reward_mode: str = "improvement",
+        eval_mode: bool = False,
         cache_images: bool = True,
         seed: int | None = None,
     ):
@@ -65,6 +74,7 @@ class RegionSelectionEnv(gym.Env):
         self.step_penalty = step_penalty
         self.select_bonus = select_bonus
         self.reward_mode = reward_mode
+        self.eval_mode = eval_mode
         self.cache_images = cache_images
         self._cache: dict[str, np.ndarray] = {}
 
@@ -87,9 +97,17 @@ class RegionSelectionEnv(gym.Env):
         return np.asarray(pil, dtype=np.uint8)
 
     def _evaluate(self, crop: np.ndarray):
+        """Return (true-class confidence, predicted class, selection signal).
+
+        The true-class confidence is used only for the reward and logging.
+        The selection signal drives the best-window tracking and termination:
+        the true-class confidence while training, the classifier's own
+        highest probability in eval_mode (no label involved).
+        """
         probs = np.asarray(self.classify(crop), dtype=np.float64)
-        # Ground truth is used ONLY for the reward / logging, never in the observation.
-        return float(probs[self.label]), int(probs.argmax())
+        true_conf = float(probs[self.label])
+        signal = float(probs.max()) if self.eval_mode else true_conf
+        return true_conf, int(probs.argmax()), signal
 
     def _apply(self, action: int):
         H, W = self.image.shape[:2]
@@ -125,9 +143,10 @@ class RegionSelectionEnv(gym.Env):
         self.win = (0, 0, W, H)
         self.t = 0
         crop = self._crop()
-        self.prev_conf, pred = self._evaluate(crop)
+        self.prev_conf, pred, sig = self._evaluate(crop)
         self.init_conf, self.init_pred = self.prev_conf, pred
-        self.best_conf, self.best_win, self.best_t = self.prev_conf, self.win, 0
+        self.prev_sig = self.best_sig = sig
+        self.best_win, self.best_t = self.win, 0
         self.no_improve = 0
         return crop, {"conf": self.prev_conf, "pred": pred, "window": self.win}
 
@@ -140,7 +159,7 @@ class RegionSelectionEnv(gym.Env):
             terminated = True
             self.win = self.best_win
             crop = self._crop()
-            conf, pred = self._evaluate(crop)
+            conf, pred, _ = self._evaluate(crop)
             if self.reward_mode == "improvement":
                 reward += conf - self.prev_conf
             elif self.reward_mode == "flip":
@@ -155,21 +174,21 @@ class RegionSelectionEnv(gym.Env):
         else:
             self._apply(action)
             crop = self._crop()
-            conf, pred = self._evaluate(crop)
+            conf, pred, sig = self._evaluate(crop)
             reward += conf - self.prev_conf
 
-            if conf > self.prev_conf:
+            if sig > self.prev_sig:
                 self.no_improve = 0
             else:
                 self.no_improve += 1
-            if conf > self.best_conf:
-                self.best_conf, self.best_win, self.best_t = conf, self.win, self.t
+            if sig > self.best_sig:
+                self.best_sig, self.best_win, self.best_t = sig, self.win, self.t
 
             if self.termination == "no_improve" and self.no_improve >= self.patience:
                 terminated = True
             elif self.termination == "since_best" and self.t - self.best_t >= self.patience:
                 terminated = True
-            self.prev_conf = conf
+            self.prev_conf, self.prev_sig = conf, sig
 
         if self.t >= self.max_steps and not terminated:
             truncated = True
