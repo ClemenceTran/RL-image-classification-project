@@ -1,0 +1,55 @@
+{
+  "source": "fictional_simulated_snapshot",
+  "snapshot_id": "demo_001",
+  "namespace": "http://example.org/hospital#",
+  "readings": [
+    {
+      "zone": "Entrance",
+      "human_status": "Clear"
+    },
+    {
+      "zone": "MainHallway",
+      "human_status": "Clear"
+    },
+    {
+      "zone": "Pharmacy",
+      "human_status": "Clear"
+    },
+    {
+      "zone": "Reception",
+      "human_status": "Present"
+    },
+    {
+      "zone": "Storage",
+      "human_status": "Clear"
+    },
+    {
+      "zone": "MedicalHallway",
+      "human_status": "Clear"
+    },
+    {
+      "zone": "GeneralWard",
+      "human_status": "Present"
+    },
+    {
+      "zone": "ICU",
+      "human_status": "Clear"
+    },
+    {
+      "zone": "EmergencyRoom",
+      "human_status": "Clear"
+    },
+    {
+      "zone": "SecondaryHallway",
+      "human_status": "Clear"
+    },
+    {
+      "zone": "Laboratory",
+      "human_status": null
+    },
+    {
+      "zone": "OperatingRoom",
+      "human_status": "Clear"
+    }
+  ]
+}

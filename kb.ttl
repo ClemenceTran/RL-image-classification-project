@@ -1,0 +1,229 @@
+@prefix hosp: <http://example.org/hospital#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+hosp:Capability a rdfs:Class .
+
+hosp:DeliveryTask a rdfs:Class .
+
+hosp:HumanPresenceStatus a rdfs:Class .
+
+hosp:Priority a rdfs:Class .
+
+hosp:Robot a rdfs:Class .
+
+hosp:Zone a rdfs:Class .
+
+hosp:Robot1 a hosp:Robot ;
+    hosp:hasCapability hosp:EquipmentDelivery,
+        hosp:MedicineDelivery,
+        hosp:SampleDelivery ;
+    hosp:locatedIn hosp:Pharmacy ;
+    hosp:restrictedIn hosp:ICU,
+        hosp:OperatingRoom .
+
+hosp:Task01 a hosp:DeliveryTask ;
+    hosp:destination hosp:Pharmacy ;
+    hosp:hasPriority hosp:Normal ;
+    hosp:requiresCapability hosp:MedicineDelivery .
+
+hosp:Task02 a hosp:DeliveryTask ;
+    hosp:destination hosp:ICU ;
+    hosp:hasPriority hosp:Urgent ;
+    hosp:requiresCapability hosp:MedicineDelivery .
+
+hosp:Task03 a hosp:DeliveryTask ;
+    hosp:destination hosp:Laboratory ;
+    hosp:hasPriority hosp:Normal ;
+    hosp:requiresCapability hosp:SampleDelivery .
+
+hosp:Task04 a hosp:DeliveryTask ;
+    hosp:destination hosp:GeneralWard ;
+    hosp:hasPriority hosp:Normal ;
+    hosp:requiresCapability hosp:EquipmentDelivery .
+
+hosp:Task05 a hosp:DeliveryTask ;
+    hosp:destination hosp:Pharmacy ;
+    hosp:hasPriority hosp:Low ;
+    hosp:requiresCapability hosp:SampleDelivery .
+
+hosp:Task06 a hosp:DeliveryTask ;
+    hosp:destination hosp:EmergencyRoom ;
+    hosp:hasPriority hosp:Urgent ;
+    hosp:requiresCapability hosp:MedicineDelivery .
+
+hosp:Task07 a hosp:DeliveryTask ;
+    hosp:destination hosp:OperatingRoom ;
+    hosp:hasPriority hosp:Urgent ;
+    hosp:requiresCapability hosp:EquipmentDelivery .
+
+hosp:Task08 a hosp:DeliveryTask ;
+    hosp:destination hosp:Storage ;
+    hosp:hasPriority hosp:Low ;
+    hosp:requiresCapability hosp:EquipmentDelivery .
+
+hosp:Task09 a hosp:DeliveryTask ;
+    hosp:destination hosp:GeneralWard ;
+    hosp:hasPriority hosp:Urgent ;
+    hosp:requiresCapability hosp:MedicineDelivery .
+
+hosp:Task10 a hosp:DeliveryTask ;
+    hosp:destination hosp:Laboratory ;
+    hosp:hasPriority hosp:Urgent ;
+    hosp:requiresCapability hosp:SampleDelivery .
+
+hosp:Task11 a hosp:DeliveryTask ;
+    hosp:destination hosp:Reception ;
+    hosp:hasPriority hosp:Normal ;
+    hosp:requiresCapability hosp:EquipmentDelivery .
+
+hosp:Task12 a hosp:DeliveryTask ;
+    hosp:destination hosp:Reception ;
+    hosp:hasPriority hosp:Normal ;
+    hosp:requiresCapability hosp:MedicineDelivery .
+
+hosp:Task13 a hosp:DeliveryTask ;
+    hosp:destination hosp:EmergencyRoom ;
+    hosp:hasPriority hosp:Urgent ;
+    hosp:requiresCapability hosp:EquipmentDelivery .
+
+hosp:Task14 a hosp:DeliveryTask ;
+    hosp:destination hosp:GeneralWard ;
+    hosp:hasPriority hosp:Normal ;
+    hosp:requiresCapability hosp:SampleDelivery .
+
+hosp:Task15 a hosp:DeliveryTask ;
+    hosp:destination hosp:Pharmacy ;
+    hosp:hasPriority hosp:Low ;
+    hosp:requiresCapability hosp:EquipmentDelivery .
+
+hosp:Task16 a hosp:DeliveryTask ;
+    hosp:destination hosp:Storage ;
+    hosp:hasPriority hosp:Normal ;
+    hosp:requiresCapability hosp:MedicineDelivery .
+
+hosp:Task17 a hosp:DeliveryTask ;
+    hosp:destination hosp:EmergencyRoom ;
+    hosp:hasPriority hosp:Urgent ;
+    hosp:requiresCapability hosp:SampleDelivery .
+
+hosp:Task18 a hosp:DeliveryTask ;
+    hosp:destination hosp:ICU ;
+    hosp:hasPriority hosp:Normal ;
+    hosp:requiresCapability hosp:EquipmentDelivery .
+
+hosp:Task19 a hosp:DeliveryTask ;
+    hosp:destination hosp:OperatingRoom ;
+    hosp:hasPriority hosp:Normal ;
+    hosp:requiresCapability hosp:SampleDelivery .
+
+hosp:Task20 a hosp:DeliveryTask ;
+    hosp:destination hosp:GeneralWard ;
+    hosp:hasPriority hosp:Low ;
+    hosp:requiresCapability hosp:MedicineDelivery .
+
+hosp:adjacentTo a rdf:Property ;
+    rdfs:domain hosp:Zone ;
+    rdfs:range hosp:Zone .
+
+hosp:destination a rdf:Property ;
+    rdfs:domain hosp:DeliveryTask ;
+    rdfs:range hosp:Zone .
+
+hosp:hasCapability a rdf:Property ;
+    rdfs:domain hosp:Robot ;
+    rdfs:range hosp:Capability .
+
+hosp:hasHumanStatus a rdf:Property ;
+    rdfs:domain hosp:Zone ;
+    rdfs:range hosp:HumanPresenceStatus .
+
+hosp:hasPriority a rdf:Property ;
+    rdfs:domain hosp:DeliveryTask ;
+    rdfs:range hosp:Priority .
+
+hosp:locatedIn a rdf:Property ;
+    rdfs:domain hosp:Robot ;
+    rdfs:range hosp:Zone .
+
+hosp:requiresCapability a rdf:Property ;
+    rdfs:domain hosp:DeliveryTask ;
+    rdfs:range hosp:Capability .
+
+hosp:restrictedIn a rdf:Property ;
+    rdfs:domain hosp:Robot ;
+    rdfs:range hosp:Zone .
+
+hosp:Entrance a hosp:Zone ;
+    hosp:adjacentTo hosp:MainHallway ;
+    hosp:hasHumanStatus hosp:Clear .
+
+hosp:Present a hosp:HumanPresenceStatus .
+
+hosp:Laboratory a hosp:Zone ;
+    hosp:adjacentTo hosp:SecondaryHallway .
+
+hosp:Reception a hosp:Zone ;
+    hosp:adjacentTo hosp:MainHallway ;
+    hosp:hasHumanStatus hosp:Present .
+
+hosp:SecondaryHallway a hosp:Zone ;
+    hosp:adjacentTo hosp:Laboratory,
+        hosp:MedicalHallway,
+        hosp:OperatingRoom ;
+    hosp:hasHumanStatus hosp:Clear .
+
+hosp:Storage a hosp:Zone ;
+    hosp:adjacentTo hosp:MainHallway ;
+    hosp:hasHumanStatus hosp:Clear .
+
+hosp:EmergencyRoom a hosp:Zone ;
+    hosp:adjacentTo hosp:MedicalHallway ;
+    hosp:hasHumanStatus hosp:Clear .
+
+hosp:ICU a hosp:Zone ;
+    hosp:adjacentTo hosp:MedicalHallway ;
+    hosp:hasHumanStatus hosp:Clear .
+
+hosp:Low a hosp:Priority .
+
+hosp:OperatingRoom a hosp:Zone ;
+    hosp:adjacentTo hosp:SecondaryHallway ;
+    hosp:hasHumanStatus hosp:Clear .
+
+hosp:GeneralWard a hosp:Zone ;
+    hosp:adjacentTo hosp:MedicalHallway ;
+    hosp:hasHumanStatus hosp:Present .
+
+hosp:MainHallway a hosp:Zone ;
+    hosp:adjacentTo hosp:Entrance,
+        hosp:MedicalHallway,
+        hosp:Pharmacy,
+        hosp:Reception,
+        hosp:Storage ;
+    hosp:hasHumanStatus hosp:Clear .
+
+hosp:MedicalHallway a hosp:Zone ;
+    hosp:adjacentTo hosp:EmergencyRoom,
+        hosp:GeneralWard,
+        hosp:ICU,
+        hosp:MainHallway,
+        hosp:SecondaryHallway ;
+    hosp:hasHumanStatus hosp:Clear .
+
+hosp:Pharmacy a hosp:Zone ;
+    hosp:adjacentTo hosp:MainHallway ;
+    hosp:hasHumanStatus hosp:Clear .
+
+hosp:SampleDelivery a hosp:Capability .
+
+hosp:Urgent a hosp:Priority .
+
+hosp:EquipmentDelivery a hosp:Capability .
+
+hosp:MedicineDelivery a hosp:Capability .
+
+hosp:Clear a hosp:HumanPresenceStatus .
+
+hosp:Normal a hosp:Priority .
+
